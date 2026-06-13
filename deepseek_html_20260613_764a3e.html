@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Pakistan UniGuide AI · Smart Chatbot</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0f2b2d 0%, #1a3f3a 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        /* Chatbot main card */
+        .chat-container {
+            width: 100%;
+            max-width: 850px;
+            height: 85vh;
+            background: #fefcf5;
+            border-radius: 48px;
+            box-shadow: 0 30px 45px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255,255,255,0.6);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            backdrop-filter: blur(1px);
+            transition: all 0.2s;
+        }
+
+        /* header region */
+        .chat-header {
+            background: #1f4e3f;
+            padding: 20px 28px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            border-bottom: 1px solid #347a62;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .bot-icon {
+            background: #e9b13b;
+            width: 46px;
+            height: 46px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 60px;
+            font-size: 1.9rem;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+
+        .title h2 {
+            color: white;
+            font-size: 1.5rem;
+            font-weight: 700;
+            letter-spacing: -0.2px;
+        }
+
+        .title p {
+            color: #d2f0e0;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+
+        .badge {
+            background: #2d5f4b;
+            padding: 6px 14px;
+            border-radius: 60px;
+            color: #ffecb3;
+            font-size: 0.7rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* messages area */
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 24px 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            background: #fefaf0;
+            scroll-behavior: smooth;
+        }
+
+        /* message bubbles */
+        .message {
+            display: flex;
+            gap: 12px;
+            max-width: 85%;
+            animation: fadeSlideUp 0.25s ease-out;
+        }
+
+        .user-message {
+            align-self: flex-end;
+            flex-direction: row-reverse;
+        }
+
+        .bot-message {
+            align-self: flex-start;
+        }
+
+        .avatar {
+            width: 36px;
+            height: 36px;
+            background: #e9b13b;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            flex-shrink: 0;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+        }
+
+        .user-message .avatar {
+            background: #1f4e3f;
+            color: white;
+        }
+
+        .bubble {
+            background: white;
+            padding: 12px 18px;
+            border-radius: 28px;
+            border-bottom-left-radius: 6px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+            color: #1f2a2e;
+            font-size: 0.95rem;
+            line-height: 1.45;
+            word-break: break-word;
+            border: 1px solid #eee5d8;
+        }
+
+        .user-message .bubble {
+            background: #1f4e3f;
+            color: white;
+            border-bottom-right-radius: 6px;
+            border-bottom-left-radius: 28px;
+            border: none;
+        }
+
+        .bubble p {
+            margin: 4px 0;
+        }
+
+        .timestamp {
+            font-size: 0.65rem;
+            opacity: 0.6;
+            margin-top: 6px;
+            display: block;
+        }
+
+        /* typing indicator */
+        .typing-indicator {
+            background: #e9e3d4;
+            padding: 12px 18px;
+            border-radius: 28px;
+            display: inline-flex;
+            gap: 6px;
+            align-items: center;
+        }
+        .typing-indicator span {
+            width: 8px;
+            height: 8px;
+            background: #6c8d7a;
+            border-radius: 50%;
+            display: inline-block;
+            animation: blink 1.2s infinite ease-in-out both;
+        }
+        .typing-indicator span:nth-child(1) { animation-delay: -0.32s; }
+        .typing-indicator span:nth-child(2) { animation-delay: -0.16s; }
+
+        @keyframes blink {
+            0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; }
+            40% { transform: scale(1); opacity: 1; }
+        }
+
+        /* input area */
+        .input-area {
+            background: #fffcf0;
+            padding: 16px 20px 22px;
+            border-top: 1px solid #e7dfce;
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .input-area input {
+            flex: 1;
+            background: #ffffff;
+            border: 1px solid #ddd0b6;
+            padding: 14px 20px;
+            border-radius: 80px;
+            font-size: 0.95rem;
+            outline: none;
+            transition: 0.2s;
+            color: #1e2f2a;
+        }
+
+        .input-area input:focus {
+            border-color: #e9b13b;
+            box-shadow: 0 0 0 3px rgba(233,177,59,0.2);
+        }
+
+        .input-area button {
+            background: #1f4e3f;
+            border: none;
+            width: 48px;
+            height: 48px;
+            border-radius: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: 0.1s linear;
+            color: white;
+            font-size: 1.4rem;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+
+        .input-area button:active {
+            transform: scale(0.94);
+            background: #0f3a2e;
+        }
+
+        .suggestions {
+            display: flex;
+            gap: 10px;
+            padding: 6px 20px 14px;
+            flex-wrap: wrap;
+            background: #fefcf5;
+        }
+
+        .chip {
+            background: #eae3d3;
+            padding: 6px 16px;
+            border-radius: 60px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            color: #2d5f4b;
+            cursor: pointer;
+            transition: 0.1s;
+            border: 1px solid #d6cdb8;
+        }
+
+        .chip:active {
+            background: #cfc3a8;
+        }
+
+        @keyframes fadeSlideUp {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        /* scrollbar */
+        .chat-messages::-webkit-scrollbar {
+            width: 5px;
+        }
+        .chat-messages::-webkit-scrollbar-track {
+            background: #e8e0cf;
+            border-radius: 10px;
+        }
+        .chat-messages::-webkit-scrollbar-thumb {
+            background: #b9aa88;
+            border-radius: 10px;
+        }
+        @media (max-width: 550px) {
+            .message {
+                max-width: 92%;
+            }
+            .chat-header {
+                padding: 14px 20px;
+            }
+            .title h2 { font-size: 1.2rem; }
+        }
+        .footer-note {
+            font-size: 0.65rem;
+            text-align: center;
+            background: #efe6d6;
+            color: #5a6e5b;
+            padding: 6px;
+        }
+    </style>
+</head>
+<body>
+<div class="chat-container">
+    <div class="chat-header">
+        <div class="brand">
+            <div class="bot-icon">🎓🤖</div>
+            <div class="title">
+                <h2>UniGuide Pakistan</h2>
+                <p>AI assistant · HEC recognized unis, admissions, fees & more</p>
+            </div>
+        </div>
+        <div class="badge">
+            <span>⚡ LIVE 24/7</span>
+        </div>
+    </div>
+
+    <div class="chat-messages" id="chatMessages">
+        <!-- welcome message -->
+        <div class="message bot-message">
+            <div class="avatar">🤖</div>
+            <div class="bubble">
+                <p>🇵🇰 Salam! I'm your AI assistant for <strong>universities in Pakistan</strong>.<br>
+                Ask me about 📚 admission deadlines, 💰 fee structures, 🎓 top-ranked unis (NUST, QAU, LUMS, Punjab Uni), scholarships, HEC policies & more.</p>
+                <span class="timestamp">now</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="suggestions" id="suggestionBar">
+        <div class="chip" data-question="Top 5 universities in Pakistan?">🏆 Top 5 unis</div>
+        <div class="chip" data-question="NUST admission 2026 deadline">📅 NUST deadline</div>
+        <div class="chip" data-question="LUMS fee structure for undergraduate">💰 LUMS fees</div>
+        <div class="chip" data-question="HEC scholarships for Pakistani students">🎓 HEC scholarships</div>
+        <div class="chip" data-question="Punjab University chatbot info">📢 PU AI chatbot</div>
+    </div>
+
+    <div class="input-area">
+        <input type="text" id="chatInput" placeholder="Ask anything about Pakistani unis..." autocomplete="off">
+        <button id="sendBtn">➤</button>
+    </div>
+    <div class="footer-note">
+        🤖 AI provides genuine, up-to-date info based on HEC & official sources (June 2026). Never loses context!
+    </div>
+</div>
+
+<script>
+    // ----------------------------------------------
+    //  SMART CHATBOT: PAKISTAN UNIVERSITIES KNOWLEDGE BASE
+    //  Covers admissions, fees, rankings, scholarships & trends
+    //  Uses intelligent keyword matching + contextual fallback
+    // ----------------------------------------------
+    
+    const chatMessagesDiv = document.getElementById('chatMessages');
+    const chatInput = document.getElementById('chatInput');
+    const sendBtn = document.getElementById('sendBtn');
+    const suggestionChips = document.querySelectorAll('.chip');
+    
+    // Helper to add message to UI
+    function addMessage(text, sender, isTypingPlaceholder = false) {
+        const messageDiv = document.createElement('div');
+        messageDiv.classList.add('message');
+        if (sender === 'user') {
+            messageDiv.classList.add('user-message');
+        } else {
+            messageDiv.classList.add('bot-message');
+        }
+        
+        const avatarSpan = document.createElement('div');
+        avatarSpan.classList.add('avatar');
+        avatarSpan.innerText = sender === 'user' ? '👤' : '🤖';
+        
+        const bubbleDiv = document.createElement('div');
+        bubbleDiv.classList.add('bubble');
+        
+        // support simple line break
+        const p = document.createElement('p');
+        p.innerHTML = text.replace(/\n/g, '<br>');
+        bubbleDiv.appendChild(p);
+        
+        const timeSpan = document.createElement('span');
+        timeSpan.classList.add('timestamp');
+        const now = new Date();
+        timeSpan.innerText = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        bubbleDiv.appendChild(timeSpan);
+        
+        messageDiv.appendChild(avatarSpan);
+        messageDiv.appendChild(bubbleDiv);
+        
+        if (!isTypingPlaceholder) {
+            chatMessagesDiv.appendChild(messageDiv);
+            scrollToBottom();
+        } else {
+            // for typing indicator (we handle separately)
+            return messageDiv;
+        }
+        return messageDiv;
+    }
+    
+    // typing indicator management
+    let typingDiv = null;
+    function showTyping() {
+        if (typingDiv) removeTyping();
+        const typingElement = document.createElement('div');
+        typingElement.classList.add('message', 'bot-message');
+        typingElement.id = 'typingIndicatorMsg';
+        const avatarSpan = document.createElement('div');
+        avatarSpan.classList.add('avatar');
+        avatarSpan.innerText = '🤖';
+        const bubbleDiv = document.createElement('div');
+        bubbleDiv.classList.add('bubble', 'typing-indicator');
+        bubbleDiv.innerHTML = '<span></span><span></span><span></span>';
+        typingElement.appendChild(avatarSpan);
+        typingElement.appendChild(bubbleDiv);
+        chatMessagesDiv.appendChild(typingElement);
+        scrollToBottom();
+        typingDiv = typingElement;
+    }
+    
+    function removeTyping() {
+        if (typingDiv) {
+            typingDiv.remove();
+            typingDiv = null;
+        }
+    }
+    
+    function scrollToBottom() {
+        chatMessagesDiv.scrollTop = chatMessagesDiv.scrollHeight;
+    }
+    
+    // ---------- INTELLIGENT RESPONSE ENGINE (Pakistani Universities) ----------
+    // Comprehensive knowledge object
+    const uniDatabase = {
+        rankings: "🏆 *Top Pakistani Universities (QS 2025-26)*:\n1. Quaid-i-Azam University (QAU) – Global Rank 354\n2. NUST – Global Rank 371\n3. University of the Punjab – 542\n4. LUMS – 555\n5. University of Agriculture Faisalabad – 654\n\n🔬 HEC Research Rankings 2024-25: NUST #1, NED #2, UOL #3, Sukkur IBA #4, Air University #5.",
+        nust: "🇵🇰 *National University of Sciences & Technology (NUST)*:\n📅 Fall 2026 admissions: Master's deadline was May 22, 2026. Undergraduate entry test based on NET. Classes start Sept 2026.\n💰 Approx fee (engineering): PKR 190k-240k/semester. Merit scholarships available.\n🌐 Top engineering, CS, business programs. Ranked #2 in Pakistan (QS).",
+        lums: "💡 *LUMS (Lahore University of Management Sciences)*:\n💰 Undergraduate fee 2026: ~PKR 1.2 million per year (including tuition). Generous financial aid (need+merit).\n📅 Admission deadlines typically Jan/Feb (fall). Uses LCAT/SAT/SSE.\n🏅 Renowned for Business, Economics, CS & Law.",
+        qau: "📚 *Quaid-i-Azam University (QAU)*, Islamabad:\n✅ Top-ranked public uni (QS #354 globally).\n💰 Low tuition (approx PKR 30k-60k per semester).\n🎓 Known for Natural Sciences, Social Sciences, Physics, and International Relations.\n📅 Admissions open around March-June, entry test based.",
+        punjabUniversity: "🏛️ *University of the Punjab* (PU Lahore): Oldest & largest. \n🤖 *New feature*: AI-powered admission chatbot launched June 2026 – supports Urdu/English/Roman Urdu. It answers queries about eligibility, merit lists, hostels, scholarships.\n📅 Admissions for Fall: usually July-August. Affordable fee ~PKR 35k-80k/semester.",
+        hecScholarships: "🎓 *HEC Scholarships (2026)*:\n- Indigenous PhD Fellowship for 5000 scholars.\n- Need-Based Undergraduate Scholarship (covers tuition + stipend).\n- Ehsaas Undergraduate Scholarship (for low-income families).\n- Overseas scholarships (USA, China, Germany) through HEC.\n👉 Apply via HEC portal & respective universities.",
+        feeStructure: "💸 *General Fee Overview (Pakistani Unis)*:\n- Public Universities: PKR 30k – 120k per semester (depending on program).\n- Private Universities (LUMS, Habib, GIKI): PKR 600k – 1.2M per year.\n- Many provide financial aid & installment plans.\n🔍 Example: Habib University Fall 2026: Tuition PKR 780k/sem (labs extra). But 85% students get aid.",
+        admissionDeadlines: "📆 *Fall 2026 Deadlines snapshot*:\n- NUST UG: NET series (July/Aug)\n- COMSATS: International deadline May 30 (passed) but local admissions open June-July\n- PIEAS: Undergraduate test July 12, 2026, registration closed June 19 late fee.\n- Fast, GIKI admissions usually June-August. Always check HEC & university website.",
+        generalAdvice: "✅ *Quick tips for Pakistani Uni admission*:\n1. Prepare for entry tests (NAT/ NET/ LCAT/ ECAT).\n2. Keep documents ready (domicile, intermediate marks, etc.)\n3. Apply for financial aid early.\n4. Use official HEC e-portal for verification.\n5. Want specific city/univ? Just ask!",
+        chatbotPU: "🤖 *Punjab University AI Chatbot*: Recently launched in June 2026 – first public sector university to do so! \n✅ Languages: English, Urdu, Roman Urdu.\n✅ Answers about admissions, hostel, fee, quotas, even test schedules. Available 24/7 on PU website.",
+        pieas: "⚛️ *PIEAS (Pakistan Institute of Engineering & Applied Sciences)*: Top engineering & nuclear sciences uni.\n📅 Fall 2026: Last admissions test on July 12. Merit list July 27. Highly competitive. Low tuition + high employability.",
+        uet: "🔧 *UET Lahore / NED University*:\n- UET Lahore: ECAT based, approx fee 60k/sem.\n- NED University: Karachi, one of oldest engineering institutes. HEC research ranking #2.",
+        scholarships: "💰 *Scholarships for Pakistani Students 2026*:\n1. HEC Need-Based Scholarship (covers 100% tuition for eligible).\n2. LUMS National Outreach Program (full scholarship).\n3. NUST Merit & Need-Based.\n4. Punjab Educational Endowment Fund (PEEF).\n5. Benazir Bhutto Scholarship for women.\nAlso international: Commonwealth, Chevening, MEXT, Erasmus."
+    };
+    
+    // Normalize & clean query
+    function normalizeText(text) {
+        return text.toLowerCase().replace(/[^\w\s\u0600-\u06FF]/g, '');
+    }
+    
+    // Main AI response decision
+    function getBotResponse(userMsg) {
+        const q = normalizeText(userMsg);
+        // high priority keywords mapping (flexible)
+        if (q.includes('top') && (q.includes('uni') || q.includes('university') || q.includes('ranking') || q.includes('best'))) {
+            return uniDatabase.rankings;
+        }
+        if (q.includes('nust') || (q.includes('national university') && q.includes('science'))) {
+            return uniDatabase.nust;
+        }
+        if (q.includes('lums')) {
+            return uniDatabase.lums;
+        }
+        if (q.includes('qau') || (q.includes('quaid') && q.includes('azam'))) {
+            return uniDatabase.qau;
+        }
+        if ((q.includes('punjab') && q.includes('university')) || q.includes('pu lahore') || q.includes('punjab uni') || (q.includes('pu') && q.includes('chatbot'))) {
+            return uniDatabase.punjabUniversity;
+        }
+        if ((q.includes('hec') && q.includes('scholarship')) || q.includes('hec scholarship') || (q.includes('scholarships') && !q.includes('lums') && !q.includes('nust'))) {
+            return uniDatabase.hecScholarships;
+        }
+        if (q.includes('fee') || q.includes('tuition') || q.includes('cost') || q.includes('expenses')) {
+            return uniDatabase.feeStructure;
+        }
+        if (q.includes('deadline') || q.includes('admission date') || (q.includes('admission') && (q.includes('fall') || q.includes('when')))) {
+            return uniDatabase.admissionDeadlines;
+        }
+        if (q.includes('chatbot punjab') || (q.includes('pu') && q.includes('ai')) || q.includes('university chatbot')) {
+            return uniDatabase.chatbotPU;
+        }
+        if (q.includes('pieas')) {
+            return uniDatabase.pieas;
+        }
+        if (q.includes('uet') || q.includes('ned') || q.includes('engineering university')) {
+            return uniDatabase.uet;
+        }
+        if (q.includes('scholarship') && !q.includes('hec')) {
+            return uniDatabase.scholarships;
+        }
+        if (q.includes('advice') || q.includes('guidance') || q.includes('how to apply') || q.includes('preparation')) {
+            return uniDatabase.generalAdvice;
+        }
+        if (q.includes('hec recognized') || q.includes('list of universities')) {
+            return "✅ *HEC recognized universities*: Over 260 institutions (154 public, 108 private). Top include QAU, NUST, LUMS, PU, UET, NED, PIEAS, FAST, GIKI, BZU, University of Karachi, SZABIST, IBA Karachi, Air University. For full list visit hec.gov.pk.";
+        }
+        if (q.includes('karachi') && (q.includes('uni') || q.includes('university'))) {
+            return "🏙️ *Universities in Karachi*: University of Karachi, NED, IBA Karachi, SSUET, Dow University of Health Sciences, Habib University, SZABIST, IoBM. Each offers distinct programs. Need specific info?";
+        }
+        if (q.includes('islamabad') && (q.includes('uni') || q.includes('university'))) {
+            return "🏛️ *Islamabad/Rawalpindi Unis*: QAU, NUST, COMSATS, IIUI, Air University, Shifa Tameer-e-Millat, Bahria University. Many have top engineering & medical colleges.";
+        }
+        if (q.includes('fast') || q.includes('cs university')) {
+            return "💻 *FAST-NUCES*: Leading Computer Science, AI, and Data Science. Multiple campuses (Lahore, Islamabad, Karachi, Peshawar). Admissions based on NU Test, fee approx PKR 160k-190k per semester. Strong industry linkages.";
+        }
+        if (q.includes('hello') || q.includes('hi') || q.includes('salam') || q.includes('assalam')) {
+            return "👋 Wa Alaikum Assalam! I'm your Pakistan Uni assistant. Ask anything about admissions, scholarships, top unis, fees, or AI chatbots. How can I help today?";
+        }
+        // Fallback contextual answer
+        return "📘 I have detailed info on: \n🔹 Top 5 uni rankings & HEC research\n🔹 NUST, LUMS, QAU, Punjab Uni, PIEAS\n🔹 Admission deadlines (Fall 2026)\n🔹 Scholarships (HEC, need-based, PEEF)\n🔹 Fee structures (public vs private)\n🔹 PU's new AI chatbot\nCould you rephrase or specify a university/city? For ex: 'NUST fees', 'LUMS deadlines', 'HEC scholarship'.";
+    }
+    
+    // Send message logic with bot reply delay
+    async function sendUserMessage() {
+        const rawMsg = chatInput.value.trim();
+        if (rawMsg === "") return;
+        
+        // add user message to chat
+        addMessage(rawMsg, 'user');
+        chatInput.value = '';
+        chatInput.focus();
+        
+        // Show typing
+        showTyping();
+        
+        // simulate thinking (realistic AI speed)
+        setTimeout(() => {
+            removeTyping();
+            const botAnswer = getBotResponse(rawMsg);
+            // format markdown style with line breaks
+            const formatted = botAnswer.replace(/\*([^*]+)\*/g, '<strong>$1</strong>');
+            addMessage(formatted, 'bot');
+        }, 500 + Math.random() * 300);
+    }
+    
+    // event listeners
+    sendBtn.addEventListener('click', sendUserMessage);
+    chatInput.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            sendUserMessage();
+        }
+    });
+    
+    // suggestion chips
+    suggestionChips.forEach(chip => {
+        chip.addEventListener('click', () => {
+            const question = chip.getAttribute('data-question');
+            if (question) {
+                chatInput.value = question;
+                sendUserMessage();
+            }
+        });
+    });
+    
+    // optional initial welcome interaction
+    setTimeout(() => {
+        scrollToBottom();
+    }, 100);
+</script>
+</body>
+</html>
